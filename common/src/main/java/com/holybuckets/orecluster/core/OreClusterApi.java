@@ -353,14 +353,25 @@ public class OreClusterApi {
         chunkTracking.addProperty("expiredChunks", m.expiredChunks.size());
         chunkTracking.addProperty("completeChunks", m.completeChunks.size());
 
-        JsonObject existingClusters = new JsonObject();
         int totalExistingClusters = 0;
-        for(Map.Entry<OreClusterId, Set<String>> entry : m.existingClustersByType.entrySet()) {
-            existingClusters.addProperty(entry.getKey().getStringId(), entry.getValue().size());
-            totalExistingClusters += entry.getValue().size();
+        for(Set<String> chunkIds : m.existingClustersByType.values()) {
+            totalExistingClusters += chunkIds.size();
         }
         chunkTracking.addProperty("existingClusters", totalExistingClusters);
-        chunkTracking.add("existingClustersByType", existingClusters);
+
+        List<OreClusterInfo> loadedClusters = new ArrayList<>();
+        for(ManagedOreClusterChunk chunk : m.loadedOreClusterChunks.values()) {
+            chunk.getClusterTypes().forEach((type, pos) -> {
+                if(type != null && pos != null) loadedClusters.add(new OreClusterInfo(chunk, type));
+            });
+        }
+        Collections.shuffle(loadedClusters);
+        JsonArray sampleClusters = new JsonArray();
+        for(OreClusterInfo cluster : loadedClusters.subList(0, Math.min(5, loadedClusters.size()))) {
+            sampleClusters.add(HBUtil.BlockUtil.blockToString(cluster.oreType.getBlock()) + " at " + HBUtil.BlockUtil.positionToString(cluster.position));
+        }
+        chunkTracking.addProperty("loadedClusters", loadedClusters.size());
+        chunkTracking.add("sampleLoadedClusters", sampleClusters);
         health.add("chunkTracking", chunkTracking);
 
         return health;

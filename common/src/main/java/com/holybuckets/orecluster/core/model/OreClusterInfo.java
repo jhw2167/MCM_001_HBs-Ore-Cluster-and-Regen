@@ -57,11 +57,14 @@ public class OreClusterInfo {
 
     @Override
     public String toString() {
-        return getOreName() + HBUtil.ChunkUtil.getId(chunkPos);
+        return getOreName() + " in chunk " + HBUtil.ChunkUtil.getId(chunkPos);
     }
 
     public String toString(Vec3i viewer) {
-        if(this.position == null || !isNear(viewer)) return toString();
-        return getOreName() + " at " + HBUtil.BlockUtil.positionToString(this.position);
+        String where = (this.position != null)
+            ? " at " + HBUtil.BlockUtil.positionToString(this.position)
+            : " near [" + this.chunkPos.getMiddleBlockX() + ", ?, " + this.chunkPos.getMiddleBlockZ() + "]";
+        String distance = (this.pointDistance != null) ? " (" + Math.round(Math.sqrt(this.pointDistance)) + " blocks)" : "";
+        return getOreName() + where + distance;
     }
 }

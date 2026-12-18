@@ -24,7 +24,9 @@ import com.holybuckets.orecluster.config.model.OreClusterConfigModel;
 import com.holybuckets.orecluster.core.model.ManagedOreClusterChunk;
 import net.blay09.mods.balm.api.event.*;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
@@ -888,18 +890,13 @@ public class OreClusterManager {
         if( !isNoStatus(managedChunk) ) return;
         if( !chunkUtil.isChunkFullyLoaded(chunkId) ) return;
 
-        if( managedChunk.getBiomes().isEmpty() ) {
-            if(!managedChunk.loadBiomes(managedChunk.getChunk())) return;
-        }
-
         LevelChunk chunk = managedChunk.getChunk();
         if (chunk == null ) return;
 
-        // 2. Get biomes in chunk
-        Set<OreClusterId> validConfigs = new HashSet<>();
-        for( Biome b : managedChunk.getBiomes() ) {
-            validConfigs.addAll(config.getAllOreConfigIdsByBiome(level,b));
-        }
+        BlockPos surfacePos = ChunkUtil.getChunkPos(chunkId).getMiddleBlockPosition(0);
+        Holder<Biome> surfaceBiome = HBUtil.LevelUtil.getBiomeAtSurface((ServerLevel) level, surfacePos);
+        if( surfaceBiome == null ) return;
+        Set<OreClusterId> validConfigs = new HashSet<>(config.getAllOreConfigIdsByBiome(level, surfaceBiome.value()));
 
         // 3. Use spawn rates to determine final clusters
         List<OreClusterId> finalClusters = new ArrayList<>();
